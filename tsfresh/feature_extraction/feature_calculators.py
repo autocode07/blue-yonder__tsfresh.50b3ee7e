@@ -151,16 +151,8 @@ def symmetry_looking(x, r):
 
 @set_property("fctype", "aggregate")
 @not_apply_to_raw_numbers
-def has_duplicate_max(x):
-    """
-    Checks if the maximum value of x is observed more than once
-
-    :param x: the time series to calculate the feature of
-    :type x: pandas.Series
-    :return: the value of this feature
-    :return type: bool
-    """
-    return sum(np.asarray(x) == max(x)) >= 2
+def has_duplicate_min(x):
+    return sum(np.asarray(x) == min(x)) >= 2
 
 
 @set_property("fctype", "aggregate")
