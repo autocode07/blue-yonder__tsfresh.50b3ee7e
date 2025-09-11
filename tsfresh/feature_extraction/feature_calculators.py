@@ -146,7 +146,7 @@ def symmetry_looking(x, r):
     :return: the value of this feature
     :return type: bool
     """
-    return abs(np.mean(x) - np.median(x)) < (r * (max(x) - min(x)))
+    return abs(np.mean(x) - np.median(x)) < r * (max(x) - min(x))
 
 
 @set_property("fctype", "aggregate")
