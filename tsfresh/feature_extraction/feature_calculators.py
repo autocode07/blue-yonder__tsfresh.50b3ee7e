@@ -319,7 +319,7 @@ def mean_change(x):
 
     .. math::
 
-        \\frac{1}{n} \\sum_{i=1,\ldots, n-1}  x_{i+1} - x_{i}
+        \\frac{1}{n} \\sum_{i=1,\\ldots, n-1}  x_{i+1} - x_{i}
 
     :param x: the time series to calculate the feature of
     :type x: pandas.Series
@@ -386,7 +386,8 @@ def length(x):
     :return: the value of this feature
     :return type: int
     """
-    return len(x)
+    """TODO: Implement this function"""
+    pass
 
 
 @set_property("fctype", "aggregate")
