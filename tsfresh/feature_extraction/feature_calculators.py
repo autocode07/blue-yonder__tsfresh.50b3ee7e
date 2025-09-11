@@ -85,7 +85,7 @@ def set_property(key, value):
     def decorate_func(func):
         setattr(func, key, value)
         if func.__doc__ and key == "fctype":
-            func.__doc__ = func.__doc__ + "\n\n    *This function is of type: " + value + "*\n"
+            func.__doc__ = func.__doc__ + "\n\n    *This function is of type: " + "*\n"
         return func
     return decorate_func
 
