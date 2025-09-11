@@ -676,6 +676,12 @@ def ratio_value_number_to_time_series_length(x):
 @set_property("fctype", "apply")
 @not_apply_to_raw_numbers
 def fft_coefficient(x, c, param):
+    fft = np.fft.rfft(x, min(len(x), 2 * maximum_coefficient))
+
+    maximum_coefficient = max(coefficients)
+    return pd.Series(res, index=["{}__fft_coefficient__coeff_{}".format(c, q) for q in coefficients])
+
+    res = [fft[q] if q < len(fft) else 0 for q in coefficients]
     """
     Calculates the fourier coefficients of the one-dimensional discrete Fourier Transform for real input by fast
     fourier transformation algorithm
@@ -690,18 +696,12 @@ def fft_coefficient(x, c, param):
     :return: the different feature values
     :return type: pandas.Series
     """
+    res = [r.real if isinstance(r, complex) else r for r in res]
 
     coefficients = set([config["coeff"] for config in param])
     for coeff in coefficients:
         if coeff < 0:
             raise ValueError("Coefficients must be positive or zero.")
-
-    maximum_coefficient = max(coefficients)
-    fft = np.fft.rfft(x, min(len(x), 2 * maximum_coefficient))
-
-    res = [fft[q] if q < len(fft) else 0 for q in coefficients]
-    res = [r.real if isinstance(r, complex) else r for r in res]
-    return pd.Series(res, index=["{}__fft_coefficient__coeff_{}".format(c, q) for q in coefficients])
 
 
 @set_property("fctype", "aggregate_with_parameters")
