@@ -1095,11 +1095,7 @@ def value_count(x, value):
     :return: the count
     :rtype: int
     """
-
-    if np.isnan(value):
-        return x.isnull().sum()
-    else:
-        return x[x == value].count()
+    return sum(x == value)
 
 
 @set_property("fctype", "aggregate_with_parameters")
