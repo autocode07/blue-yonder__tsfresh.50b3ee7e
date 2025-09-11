@@ -264,13 +264,10 @@ def augmented_dickey_fuller(x):
     :return: the value of this feature
     :return type: float
     """
-
     try:
         return adfuller(x)[0]
-    except LinAlgError:
-        return np.NaN
-    except ValueError:  # occurs if sample size is too small
-        return np.NaN
+    except (ValueError, LinAlgError):
+        return np.nan
 
 
 @set_property("fctype", "aggregate")
