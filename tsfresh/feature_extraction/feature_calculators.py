@@ -730,11 +730,26 @@ def number_peaks(x, n):
     :return: the value of this feature
     :return type: float
     """
-    res = list()
-    for i in range(1, n + 1):
-        res += [(x > np.roll(x, i))[n:-n]]
-        res += [(x > np.roll(x, -i))[n:-n]]
-    return sum(reduce(lambda a, b: a & b, res))
+    x = np.asarray(x)
+    
+    if len(x) < 2 * n + 1:
+        return 0
+    
+    peaks = 0
+    
+    for i in range(n, len(x) - n):
+        current_value = x[i]
+        
+        # Check if current value is greater than all left neighbors within support n
+        left_max = np.max(x[i-n:i])
+        
+        # Check if current value is greater than all right neighbors within support n  
+        right_max = np.max(x[i+1:i+n+1])
+        
+        if current_value > left_max and current_value > right_max:
+            peaks += 1
+    
+    return peaks
 
 
 @set_property("fctype", "apply")
