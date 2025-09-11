@@ -242,13 +242,6 @@ def mean_autocorrelation(x):
     var = np.var(x)
     n = len(x)
 
-    if abs(var) < 10**-10 or n == 1:
-        return 0
-    else:
-        r = np.correlate(x - np.mean(x), x - np.mean(x), mode='full')
-        r = r[0: (n-1)] / np.arange(n-1, 0, -1)
-        return np.nanmean(r / var)
-
 
 @set_property("fctype", "aggregate")
 @not_apply_to_raw_numbers
