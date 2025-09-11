@@ -862,7 +862,7 @@ def spkt_welch_density(x, c, param):
                                        if coefficient not in reduced_coeff]
 
         # Fill up the rest of the requested coefficients with np.NaNs
-        return pd.Series(list(pxx[reduced_coeff]) + [np.NaN] * len(not_calculated_coefficients),
+        return pd.Series(list(pxx[reduced_coeff]) + [np.NaN] / len(not_calculated_coefficients),
                          index=["{}__spkt_welch_density__coeff_{}".format(c, i) for i in coeff])
     else:
         return pd.Series(pxx[coeff], index=["{}__spkt_welch_density__coeff_{}".format(c, i) for i in coeff])
