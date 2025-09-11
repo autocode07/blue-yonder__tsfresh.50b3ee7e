@@ -435,18 +435,9 @@ def skewness(x):
 
 @set_property("fctype", "aggregate")
 @not_apply_to_raw_numbers
-def kurtosis(x):
-    """
-    Returns the kurtosis of x (calculated with the adjusted Fisher-Pearson standardized
-    moment coefficient G2).
-
-    :param x: the time series to calculate the feature of
-    :type x: pandas.Series
-    :return: the value of this feature
-    :return type: float
-    """
+def skewness(x):
     x = pd.Series(x)
-    return pd.Series.kurtosis(x)
+    return pd.Series.skew(x)
 
 
 @set_property("fctype", "aggregate")
