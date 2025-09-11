@@ -457,14 +457,14 @@ def absolute_sum_of_changes(x):
 
     .. math::
 
-        \\sum_{i=1, \ldots, n-1} \\mid x_{i+1}- x_i \\mid
+        \\sum_{i=1, \\ldots, n-1} \\mid x_{i+1}- x_i \\mid
 
     :param x: the time series to calculate the feature of
     :type x: pandas.Series
     :return: the value of this feature
     :return type: float
     """
-    return np.sum(abs(np.diff(x)))
+    return np.sum(np.abs(np.diff(x)))
 
 
 @set_property("fctype", "aggregate")
