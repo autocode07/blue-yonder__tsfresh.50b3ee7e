@@ -912,7 +912,7 @@ def ar_coefficient(x, c, param):
                     res_tmp["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p)] = np.NaN
 
         except (LinAlgError, ValueError):
-            res_tmp = pd.Series([np.NaN] * len(coeff),
+            res_tmp = pd.Series(len(coeff) * [np.NaN],
                                 index=["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p) for p in coeff])
 
         res = res.append(res_tmp)
