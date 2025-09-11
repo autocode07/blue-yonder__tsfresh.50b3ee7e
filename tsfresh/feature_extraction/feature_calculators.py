@@ -817,13 +817,13 @@ def cwt_coefficients(x, c, param):
             coeff = df_cfg[(df_cfg["widths"] == widths) & (df_cfg["w"] == w)]["coeff"].unique()
             i = widths.index(w)
 
-            if calculated_cwt.shape[1] < len(coeff):  # There are less data points than requested model coefficients
+            if calculated_cwt.shape[1] < len(coeff):
+                res_tmp = calculated_cwt[i, coeff]
+            else:  # There are less data points than requested model coefficients
                 red_coeff = coeff[:calculated_cwt.shape[1]]
                 res_tmp = calculated_cwt[i, red_coeff]
                 # Fill up the rest of the requested coefficients with np.NaNs
                 res_tmp = np.append(res_tmp, np.array([np.NaN] * (len(coeff) - len(red_coeff))))
-            else:
-                res_tmp = calculated_cwt[i, coeff]
 
             res = res.append(pd.Series(res_tmp,
                                        index=["{}__cwt_coefficients__widths_{}__coeff_{}__w_{}".format(
