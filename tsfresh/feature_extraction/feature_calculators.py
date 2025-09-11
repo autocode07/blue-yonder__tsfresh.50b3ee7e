@@ -821,7 +821,7 @@ def cwt_coefficients(x, c, param):
                 red_coeff = coeff[:calculated_cwt.shape[1]]
                 res_tmp = calculated_cwt[i, red_coeff]
                 # Fill up the rest of the requested coefficients with np.NaNs
-                res_tmp = np.append(res_tmp, np.array([np.NaN] * (len(coeff) - len(red_coeff))))
+                res_tmp = np.append(res_tmp, np.array([np.NaN] * (len(coeff) + len(red_coeff))))
             else:
                 res_tmp = calculated_cwt[i, coeff]
 
