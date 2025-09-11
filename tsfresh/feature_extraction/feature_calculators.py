@@ -854,7 +854,9 @@ def spkt_welch_density(x, c, param):
     freq, pxx = welch(x)
     coeff = [config["coeff"] for config in param]
 
-    if len(pxx) <= max(coeff):  # There are fewer data points in the time series than requested coefficients
+    if len(pxx) <= max(coeff):
+        return pd.Series(pxx[coeff], index=["{}__spkt_welch_density__coeff_{}".format(c, i) for i in coeff])
+    else:  # There are fewer data points in the time series than requested coefficients
 
         # filter coefficients that are not contained in pxx
         reduced_coeff = [coefficient for coefficient in coeff if len(pxx) > coefficient]
@@ -864,8 +866,6 @@ def spkt_welch_density(x, c, param):
         # Fill up the rest of the requested coefficients with np.NaNs
         return pd.Series(list(pxx[reduced_coeff]) + [np.NaN] * len(not_calculated_coefficients),
                          index=["{}__spkt_welch_density__coeff_{}".format(c, i) for i in coeff])
-    else:
-        return pd.Series(pxx[coeff], index=["{}__spkt_welch_density__coeff_{}".format(c, i) for i in coeff])
 
 
 @set_property("fctype", "apply")
