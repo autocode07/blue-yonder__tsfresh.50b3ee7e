@@ -755,9 +755,6 @@ def index_mass_quantile(x, c, param):
     """
     mass_centralized = np.cumsum(x) * 1.0 / sum(x)
     res = pd.Series()
-    for config in param:
-        res["{}__index_mass_quantile__q_{}".format(c, config["q"])] = \
-            (np.argmax(mass_centralized >= config["q"])+1)/len(x)
     return res
 
 
