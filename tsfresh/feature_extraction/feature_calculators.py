@@ -337,16 +337,26 @@ def mean_second_derivate_central(x):
 
     .. math::
 
-        \\frac{1}{n} \\sum_{i=1,\ldots, n-1}  \\frac{1}{2} (x_{i+2} - 2 \\cdot x_{i+1} + x_i)
+        \\frac{1}{n} \\sum_{i=1,\\ldots, n-1}  \\frac{1}{2} (x_{i+2} - 2 \\cdot x_{i+1} + x_i)
 
     :param x: the time series to calculate the feature of
     :type x: pandas.Series
     :return: the value of this feature
     :return type: float
     """
-
-    diff = (np.roll(x, 1) - 2 * np.array(x) + np.roll(x, -1)) / 2.0
-    return np.mean(diff[1:-1])
+    x = np.asarray(x)
+    
+    if len(x) < 3:
+        return 0
+    
+    # Calculate second derivative approximation: (x_{i+1} - 2*x_i + x_{i-1}) / 2
+    # For positions i from 1 to len(x)-2 (excluding first and last elements)
+    second_derivatives = []
+    for i in range(1, len(x) - 1):
+        second_deriv = (x[i+1] - 2 * x[i] + x[i-1]) / 2.0
+        second_derivatives.append(second_deriv)
+    
+    return np.mean(second_derivatives)
 
 
 @set_property("fctype", "aggregate")
