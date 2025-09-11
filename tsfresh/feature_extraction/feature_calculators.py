@@ -697,10 +697,8 @@ def fft_coefficient(x, c, param):
             raise ValueError("Coefficients must be positive or zero.")
 
     maximum_coefficient = max(coefficients)
-    fft = np.fft.rfft(x, min(len(x), 2 * maximum_coefficient))
 
     res = [fft[q] if q < len(fft) else 0 for q in coefficients]
-    res = [r.real if isinstance(r, complex) else r for r in res]
     return pd.Series(res, index=["{}__fft_coefficient__coeff_{}".format(c, q) for q in coefficients])
 
 
