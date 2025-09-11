@@ -508,7 +508,6 @@ def count_above_mean(x):
     :return: the value of this feature
     :return type: float
     """
-
     return sum(x > np.mean(x))
 
 
