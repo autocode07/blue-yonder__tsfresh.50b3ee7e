@@ -892,30 +892,37 @@ def ar_coefficient(x, c, param):
     :return type: pandas.Series
     """
     df_cfg = pd.DataFrame(param)
-    df_cfg["k"] = df_cfg["k"].apply(int)
-
     res = pd.Series()
-
+    
+    # Group by k to avoid fitting the same AR model multiple times
     for k in df_cfg["k"].unique():
-        coeff = df_cfg[df_cfg["k"] == k]["coeff"]
+        # Get all coefficient requests for this k value
+        coeffs_for_k = df_cfg[df_cfg["k"] == k]["coeff"].tolist()
+        
         try:
-            mod = AR(list(x)).fit(maxlag=k, solver="mle").params
-            res_tmp = pd.Series(index=["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p) for p in coeff])
-
-            for p in coeff:
-                if p <= k:
-                    try:
-                        res_tmp["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p)] = mod[p]
-                    except IndexError:
-                        res_tmp["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p)] = 0
-                else:
-                    res_tmp["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p)] = np.NaN
-
-        except (LinAlgError, ValueError):
-            res_tmp = pd.Series([np.NaN] * len(coeff),
-                                index=["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p) for p in coeff])
-
-        res = res.append(res_tmp)
+            # Check if we have enough data points
+            if len(x) <= k:
+                # Not enough data points to fit AR(k) model
+                ar_coeffs = [np.NaN] * (k + 1)  # k coefficients + intercept
+            else:
+                # Fit AR model with maxlag k
+                ar_model = AR(x)
+                ar_result = ar_model.fit(maxlag=k, method='mle')
+                ar_coeffs = ar_result.params
+                
+        except (LinAlgError, ValueError, np.linalg.LinAlgError):
+            # Model fitting failed
+            ar_coeffs = [np.NaN] * (k + 1)
+        
+        # Extract the requested coefficients
+        for coeff_idx in coeffs_for_k:
+            if coeff_idx < len(ar_coeffs):
+                coeff_value = ar_coeffs[coeff_idx]
+            else:
+                coeff_value = np.NaN
+                
+            res["{}__ar_coefficient__coeff_{}__k_{}".format(c, coeff_idx, k)] = coeff_value
+    
     return res
 
 
