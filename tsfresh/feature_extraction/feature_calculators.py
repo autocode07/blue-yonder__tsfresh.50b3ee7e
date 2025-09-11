@@ -776,7 +776,13 @@ def number_cwt_peaks(x, n):
     :return: the value of this feature
     :return type: int
     """
-    return len(find_peaks_cwt(vector=x, widths=np.array(list(range(1, n + 1))), wavelet=ricker))
+    x = np.asarray(x)
+    if len(x) <= 3 or n < 1:
+        return 0
+    
+    widths = np.arange(1, n + 1)
+    peaks = find_peaks_cwt(x, widths)
+    return len(peaks)
 
 
 @set_property("fctype", "apply")
