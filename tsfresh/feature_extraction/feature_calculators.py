@@ -265,13 +265,6 @@ def augmented_dickey_fuller(x):
     :return type: float
     """
 
-    try:
-        return adfuller(x)[0]
-    except LinAlgError:
-        return np.NaN
-    except ValueError:  # occurs if sample size is too small
-        return np.NaN
-
 
 @set_property("fctype", "aggregate")
 @not_apply_to_raw_numbers
@@ -912,7 +905,7 @@ def ar_coefficient(x, c, param):
                     res_tmp["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p)] = np.NaN
 
         except (LinAlgError, ValueError):
-            res_tmp = pd.Series([np.NaN] * len(coeff),
+            res_tmp = pd.Series(len(coeff) * [np.NaN],
                                 index=["{}__ar_coefficient__k_{}__coeff_{}".format(c, k, p) for p in coeff])
 
         res = res.append(res_tmp)
