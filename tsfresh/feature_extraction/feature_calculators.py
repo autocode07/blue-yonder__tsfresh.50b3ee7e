@@ -372,7 +372,7 @@ def mean(x):
     :return: the value of this feature
     :return type: float
     """
-    return np.mean(x)
+    return x.mean()
 
 
 @set_property("fctype", "aggregate")
