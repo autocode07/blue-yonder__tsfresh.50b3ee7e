@@ -71,6 +71,7 @@ def not_apply_to_raw_numbers(func):
 
     @wraps(func)
     def func_on_nonNumberObject(x, *arg, **args):
+        """TODO: Implement this function"""
         if isinstance(x, numbers.Number):
             return 0
         else:
