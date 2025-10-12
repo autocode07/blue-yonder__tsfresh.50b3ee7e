@@ -72,7 +72,8 @@ def impute_dataframe_zero(df_impute):
     df_impute.fillna(0, inplace=True)
 
 
-def impute_dataframe_range(df_impute, col_to_max=None, col_to_min=None, col_to_median=None):
+def impute_dataframe_range(df_impute, col_to_max=None, col_to_min=None,
+    col_to_median=None):
     """
     Columnwise replaces all ``NaNs`` and ``infs`` from the DataFrame `df_impute` with average/extreme values from
     the provided dictionaries. This is done as follows: Each occurring ``inf`` or ``NaN`` in `df_impute` is replaced by
@@ -96,42 +97,49 @@ def impute_dataframe_range(df_impute, col_to_max=None, col_to_min=None, col_to_m
     :param col_to_median: Dictionary mapping column names to median values
     :type col_to_max: dict
     """
-
-    if col_to_median is None:
-        col_to_median = {}
-    if col_to_min is None:
-        col_to_min = {}
+    # Initialize dictionaries if not provided
     if col_to_max is None:
         col_to_max = {}
+    if col_to_min is None:
+        col_to_min = {}
+    if col_to_median is None:
+        col_to_median = {}
+    
+    # Process each column
     for column_name in df_impute.columns:
-        column = df_impute[column_name]
-
-        # If we do not have all three values (max, min, median) we have to get them
-        if not (column_name in col_to_max and column_name in col_to_median and column_name in col_to_min):
-            finite_values_in_column = column[np.isfinite(column)]
-
-            if len(finite_values_in_column) == 0:
-                _logger.warning(
-                    "The replacement column {} did not have any finite values. Filling with zeros.".format(column_name))
-                df_impute[column_name] = [0] * len(column)
-                continue
-
-        if column_name not in col_to_max:
-            col_to_max[column_name] = max(finite_values_in_column)
-
-        if column_name not in col_to_min:
-            col_to_min[column_name] = min(finite_values_in_column)
-
-        if column_name not in col_to_median:
-            col_to_median[column_name] = np.median(finite_values_in_column)
-
-        # Finally, replace
-        df_impute[column_name] = df_impute[column_name].replace(np.PINF, col_to_max[column_name]). \
-            replace(np.NINF, col_to_min[column_name]). \
-            fillna(col_to_median[column_name]). \
-            astype(np.float64)
-
-    return df_impute
+        # Convert column to float64
+        df_impute[column_name] = df_impute[column_name].astype(np.float64)
+        
+        # Get replacement values for this column
+        if column_name in col_to_max:
+            max_val = col_to_max[column_name]
+        else:
+            # Calculate from finite values in the column
+            finite_values = df_impute[column_name][np.isfinite(df_impute[column_name])]
+            max_val = max(finite_values) if len(finite_values) > 0 else 0
+            
+        if column_name in col_to_min:
+            min_val = col_to_min[column_name]
+        else:
+            # Calculate from finite values in the column
+            finite_values = df_impute[column_name][np.isfinite(df_impute[column_name])]
+            min_val = min(finite_values) if len(finite_values) > 0 else 0
+            
+        if column_name in col_to_median:
+            median_val = col_to_median[column_name]
+        else:
+            # Calculate from finite values in the column
+            finite_values = df_impute[column_name][np.isfinite(df_impute[column_name])]
+            median_val = np.median(finite_values) if len(finite_values) > 0 else 0
+        
+        # Replace -inf with min value
+        df_impute[column_name].replace(np.NINF, min_val, inplace=True)
+        
+        # Replace +inf with max value
+        df_impute[column_name].replace(np.PINF, max_val, inplace=True)
+        
+        # Replace NaN with median value
+        df_impute[column_name].fillna(median_val, inplace=True)
 
 
 def get_range_values_per_column(df):

@@ -126,7 +126,8 @@ def large_standard_deviation(x, r):
     :return: the value of this feature
     :return type: bool
     """
-    return np.std(x) > (r * (max(x) - min(x)))
+    """TODO: Implement this function"""
+    pass
 
 
 @set_property("fctype", "aggregate_with_parameters")
