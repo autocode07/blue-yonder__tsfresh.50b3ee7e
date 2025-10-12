@@ -553,8 +553,8 @@ def first_location_of_maximum(x):
     :return: the value of this feature
     :return type: float
     """
-    x = np.asarray(x)
-    return np.argmax(x) / len(x) if len(x) > 0 else np.NaN
+    """TODO: Implement this function"""
+    pass
 
 
 @set_property("fctype", "aggregate")
@@ -1036,8 +1036,32 @@ def autocorrelation(x, lag):
     :return: the value of this feature
     :return type: float
     """
-    x = pd.Series(x)
-    return pd.Series.autocorr(x, lag)
+    x = np.asarray(x)
+    n = len(x)
+    
+    # Handle edge cases
+    if n == 0 or lag >= n or lag < 0:
+        return np.nan
+    
+    # Calculate mean and variance
+    mean_x = np.mean(x)
+    var_x = np.var(x)
+    
+    # If variance is zero (constant series), return NaN
+    if abs(var_x) < 1e-10:
+        return np.nan
+    
+    # Center the series
+    x_centered = x - mean_x
+    
+    # Calculate autocorrelation for the specific lag
+    # Sum of products of centered values at distance 'lag'
+    autocorr_sum = np.sum(x_centered[:-lag] * x_centered[lag:])
+    
+    # Normalize by variance and number of pairs
+    autocorr = autocorr_sum / ((n - lag) * var_x)
+    
+    return autocorr
 
 
 @set_property("fctype", "aggregate_with_parameters")
