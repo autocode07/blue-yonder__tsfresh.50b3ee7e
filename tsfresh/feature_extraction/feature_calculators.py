@@ -936,23 +936,28 @@ def mean_abs_change_quantiles(x, ql, qh):
     :return: the value of this feature
     :return type: float
     """
-    if ql >= qh:
-        ValueError("ql={} should be lower than qh={}".format(ql, qh))
-    div = np.abs(np.diff(x))
-    # All values that originate from the corridor between the quantiles ql and qh will have the category 0,
-    # other will be np.NaN
-    try:
-        bin_cat = pd.qcut(x, [ql, qh], labels=False)
-        bin_cat_0 = bin_cat == 0
-    except ValueError:  # Occurs when ql are qh effectively equal, e.g. x is not long enough or is too categorical
+    # Convert to numpy array for easier manipulation
+    x = np.asarray(x)
+    
+    # Calculate the quantile boundaries
+    lower_bound = np.quantile(x, ql)
+    upper_bound = np.quantile(x, qh)
+    
+    # Create a mask for values within the corridor
+    mask = (x >= lower_bound) & (x <= upper_bound)
+    
+    # Filter the time series to only include values within the corridor
+    filtered_x = x[mask]
+    
+    # If we have less than 2 values in the corridor, we can't calculate changes
+    if len(filtered_x) < 2:
         return 0
-    # We only count changes that start and end inside the corridor
-    ind = (bin_cat_0 * np.roll(bin_cat_0, 1))[1:]
-    if sum(ind) == 0:
-        return 0
-    else:
-        ind_inside_corridor = np.where(ind == 1)
-        return np.mean(div[ind_inside_corridor])
+    
+    # Calculate absolute differences between consecutive values
+    abs_changes = np.abs(np.diff(filtered_x))
+    
+    # Return the mean of absolute changes
+    return np.mean(abs_changes)
 
 
 @set_property("fctype", "aggregate_with_parameters")
