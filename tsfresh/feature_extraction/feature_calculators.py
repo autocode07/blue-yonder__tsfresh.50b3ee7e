@@ -963,13 +963,13 @@ def time_reversal_asymmetry_statistic(x, lag):
 
     .. math::
 
-        \\frac{1}{n-2lag} \sum_{i=0}^{n-2lag} x_{i + 2 \cdot lag}^2 \cdot x_{i + lag} - x_{i + lag} \cdot  x_{i}^2
+        \\frac{1}{n-2lag} \\sum_{i=0}^{n-2lag} x_{i + 2 \\cdot lag}^2 \\cdot x_{i + lag} - x_{i + lag} \\cdot  x_{i}^2
 
     which is
 
     .. math::
 
-        \\mathbb{E}[L^2(X)^2 \cdot L(X) - L(X) \cdot X^2]
+        \\mathbb{E}[L^2(X)^2 \\cdot L(X) - L(X) \\cdot X^2]
 
     where :math:`\\mathbb{E}` is the mean and :math:`L` is the lag operator. It was proposed as a proposed in [1] as a
     promising feature to extract from time series.
@@ -989,14 +989,24 @@ def time_reversal_asymmetry_statistic(x, lag):
     :return: the value of this feature
     :return type: float
     """
-    n = len(x)
     x = np.asarray(x)
-    if 2 * lag > n:
+    n = len(x)
+    
+    # Check if we have enough data points
+    if n <= 2 * lag:
         return 0
-    elif 2 * lag == n:
-        return x[n-1] * x[n-1] * x[0] - x[lag-1] * x[0] * x[0]
-    else:
-        return np.mean((np.roll(x, 2 * -lag) * np.roll(x, 2 * -lag) * x - np.roll(x, -lag) * x * x)[0:(n - 2 * lag)])
+    
+    # Calculate the sum according to the formula
+    sum_val = 0
+    for i in range(n - 2 * lag):
+        x_i = x[i]
+        x_i_plus_lag = x[i + lag]
+        x_i_plus_2lag = x[i + 2 * lag]
+        
+        sum_val += x_i_plus_2lag**2 * x_i_plus_lag - x_i_plus_lag * x_i**2
+    
+    # Return the mean
+    return sum_val / (n - 2 * lag)
 
 
 @set_property("fctype", "aggregate_with_parameters")
