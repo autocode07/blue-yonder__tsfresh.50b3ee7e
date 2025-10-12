@@ -217,7 +217,19 @@ def large_number_of_peaks(x, n):
     :return: the value of this feature
     :return type: bool
     """
-    return number_peaks(x, n=n) > 5
+    x = np.asarray(x)
+    
+    if len(x) <= 2:
+        return False
+    
+    # Find peaks by comparing each point with its neighbors
+    # A peak is a point that is greater than both its left and right neighbors
+    peaks = 0
+    for i in range(1, len(x) - 1):
+        if x[i] > x[i-1] and x[i] > x[i+1]:
+            peaks += 1
+    
+    return peaks > n
 
 
 @set_property("fctype", "aggregate")
