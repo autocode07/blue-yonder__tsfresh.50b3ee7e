@@ -217,7 +217,8 @@ def large_number_of_peaks(x, n):
     :return: the value of this feature
     :return type: bool
     """
-    return number_peaks(x, n=n) > 5
+    """TODO: Implement this function"""
+    pass
 
 
 @set_property("fctype", "aggregate")
