@@ -102,7 +102,7 @@ def variance_larger_than_standard_deviation(x):
     :return: the value of this feature
     :return type: bool
     """
-    return np.var(x) > np.std(x)
+    return x.std() > 1
 
 
 @set_property("fctype", "aggregate_with_parameters")
