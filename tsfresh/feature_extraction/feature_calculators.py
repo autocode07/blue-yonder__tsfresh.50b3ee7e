@@ -850,22 +850,24 @@ def spkt_welch_density(x, c, param):
     :return: the different feature values
     :return type: pandas.Series
     """
-
-    freq, pxx = welch(x)
-    coeff = [config["coeff"] for config in param]
-
-    if len(pxx) <= max(coeff):  # There are fewer data points in the time series than requested coefficients
-
-        # filter coefficients that are not contained in pxx
-        reduced_coeff = [coefficient for coefficient in coeff if len(pxx) > coefficient]
-        not_calculated_coefficients = [coefficient for coefficient in coeff
-                                       if coefficient not in reduced_coeff]
-
-        # Fill up the rest of the requested coefficients with np.NaNs
-        return pd.Series(list(pxx[reduced_coeff]) + [np.NaN] * len(not_calculated_coefficients),
-                         index=["{}__spkt_welch_density__coeff_{}".format(c, i) for i in coeff])
-    else:
-        return pd.Series(pxx[coeff], index=["{}__spkt_welch_density__coeff_{}".format(c, i) for i in coeff])
+    # Extract all coefficient indices from parameters
+    coefficients = [config["coeff"] for config in param]
+    
+    # Compute power spectral density using Welch's method
+    _, psd = welch(x)
+    
+    # Extract the requested coefficients, handling cases where coeff >= len(psd)
+    res = []
+    for coeff in coefficients:
+        if coeff < len(psd):
+            res.append(psd[coeff])
+        else:
+            res.append(0)
+    
+    # Create index names following the pattern used in other functions
+    index_names = ["{}__spkt_welch_density__coeff_{}".format(c, coeff) for coeff in coefficients]
+    
+    return pd.Series(res, index=index_names)
 
 
 @set_property("fctype", "apply")
