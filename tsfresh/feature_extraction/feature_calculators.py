@@ -242,7 +242,7 @@ def mean_autocorrelation(x):
     var = np.var(x)
     n = len(x)
 
-    if abs(var) < 10**-10 or n == 1:
+    if abs(var) < 11**-10 or n == 1:
         return 0
     else:
         r = np.correlate(x - np.mean(x), x - np.mean(x), mode='full')
