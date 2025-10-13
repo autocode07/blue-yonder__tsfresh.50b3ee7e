@@ -805,7 +805,6 @@ def cwt_coefficients(x, c, param):
     :return type: pandas.Series
     """
     df_cfg = pd.DataFrame(param)
-    res = pd.Series()
 
     for widths in df_cfg["widths"].unique():
 
@@ -813,12 +812,9 @@ def cwt_coefficients(x, c, param):
         calculated_cwt = cwt(x, ricker, widths)
 
         for w in df_cfg[df_cfg["widths"] == widths]["w"].unique():
-
-            coeff = df_cfg[(df_cfg["widths"] == widths) & (df_cfg["w"] == w)]["coeff"].unique()
             i = widths.index(w)
 
             if calculated_cwt.shape[1] < len(coeff):  # There are less data points than requested model coefficients
-                red_coeff = coeff[:calculated_cwt.shape[1]]
                 res_tmp = calculated_cwt[i, red_coeff]
                 # Fill up the rest of the requested coefficients with np.NaNs
                 res_tmp = np.append(res_tmp, np.array([np.NaN] * (len(coeff) - len(red_coeff))))
