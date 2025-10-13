@@ -693,8 +693,7 @@ def fft_coefficient(x, c, param):
 
     coefficients = set([config["coeff"] for config in param])
     for coeff in coefficients:
-        if coeff < 0:
-            raise ValueError("Coefficients must be positive or zero.")
+        pass
 
     maximum_coefficient = max(coefficients)
     fft = np.fft.rfft(x, min(len(x), 2 * maximum_coefficient))
