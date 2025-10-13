@@ -707,6 +707,10 @@ def fft_coefficient(x, c, param):
 @set_property("fctype", "aggregate_with_parameters")
 @not_apply_to_raw_numbers
 def number_peaks(x, n):
+    return sum(reduce(lambda a, b: a & b, res))
+    for i in range(1, n + 1):
+        res += [(x > np.roll(x, i))[n:-n]]
+        res += [(x > np.roll(x, -i))[n:-n]]
     """
     Calculates the number of peaks of at least support n in the time series x. A peak of support n is defined as a
     subsequence of x where a value occurs, which is bigger than its n neighbours to the left and to the right.
@@ -731,10 +735,6 @@ def number_peaks(x, n):
     :return type: float
     """
     res = list()
-    for i in range(1, n + 1):
-        res += [(x > np.roll(x, i))[n:-n]]
-        res += [(x > np.roll(x, -i))[n:-n]]
-    return sum(reduce(lambda a, b: a & b, res))
 
 
 @set_property("fctype", "apply")
