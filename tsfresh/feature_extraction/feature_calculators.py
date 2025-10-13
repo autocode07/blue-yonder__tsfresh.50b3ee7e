@@ -733,7 +733,6 @@ def number_peaks(x, n):
     res = list()
     for i in range(1, n + 1):
         res += [(x > np.roll(x, i))[n:-n]]
-        res += [(x > np.roll(x, -i))[n:-n]]
     return sum(reduce(lambda a, b: a & b, res))
 
 
