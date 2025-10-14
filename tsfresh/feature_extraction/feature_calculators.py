@@ -776,7 +776,100 @@ def number_cwt_peaks(x, n):
     :return: the value of this feature
     :return type: int
     """
-    return len(find_peaks_cwt(vector=x, widths=np.array(list(range(1, n + 1))), wavelet=ricker))
+    import math
+    
+    if len(x) < 3 or n < 1:
+        return 0
+    
+    # Convert to list for easier indexing
+    signal = list(x.values)
+    signal_length = len(signal)
+    
+    # Function to create Ricker wavelet
+    def ricker_wavelet(width, length):
+        wavelet = []
+        center = length // 2
+        for i in range(length):
+            t = (i - center) / width
+            val = (1 - t*t) * math.exp(-t*t / 2)
+            wavelet.append(val)
+        return wavelet
+    
+    # Function to convolve signal with wavelet
+    def convolve(signal, wavelet):
+        result = []
+        sig_len = len(signal)
+        wav_len = len(wavelet)
+        
+        for i in range(sig_len):
+            conv_sum = 0
+            count = 0
+            for j in range(wav_len):
+                sig_idx = i - wav_len // 2 + j
+                if 0 <= sig_idx < sig_len:
+                    conv_sum += signal[sig_idx] * wavelet[j]
+                    count += 1
+            if count > 0:
+                result.append(conv_sum)
+            else:
+                result.append(0)
+        return result
+    
+    # Function to find local maxima
+    def find_local_maxima(arr, min_snr=1.0):
+        peaks = []
+        if len(arr) < 3:
+            return peaks
+            
+        # Calculate noise level (standard deviation)
+        mean_val = sum(arr) / len(arr)
+        variance = sum((x - mean_val)**2 for x in arr) / len(arr)
+        noise_level = math.sqrt(variance)
+        
+        if noise_level == 0:
+            noise_level = 1e-10
+            
+        for i in range(1, len(arr) - 1):
+            if arr[i] > arr[i-1] and arr[i] > arr[i+1]:
+                # Check SNR
+                snr = abs(arr[i] - mean_val) / noise_level
+                if snr >= min_snr:
+                    peaks.append(i)
+        return peaks
+    
+    # Store peaks found at each width
+    all_peaks = {}
+    
+    # Apply CWT at different widths
+    for width in range(1, n + 1):
+        # Create wavelet with appropriate length
+        wavelet_length = min(10 * width, signal_length)
+        if wavelet_length < 3:
+            wavelet_length = 3
+            
+        wavelet = ricker_wavelet(width, wavelet_length)
+        
+        # Convolve signal with wavelet
+        cwt_coeffs = convolve(signal, wavelet)
+        
+        # Find peaks in CWT coefficients
+        peaks = find_local_maxima(cwt_coeffs)
+        
+        all_peaks[width] = set(peaks)
+    
+    # Count peaks that appear at multiple scales
+    peak_counts = {}
+    for width, peaks in all_peaks.items():
+        for peak in peaks:
+            if peak not in peak_counts:
+                peak_counts[peak] = 0
+            peak_counts[peak] += 1
+    
+    # Count peaks that appear at least at 2 different scales or if n=1, just count all peaks
+    min_scales = 2 if n > 1 else 1
+    significant_peaks = sum(1 for count in peak_counts.values() if count >= min_scales)
+    
+    return significant_peaks
 
 
 @set_property("fctype", "apply")
