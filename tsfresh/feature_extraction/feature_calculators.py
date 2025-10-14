@@ -1053,8 +1053,40 @@ def quantile(x, q):
     :return: the value of this feature
     :return type: float
     """
-    x = pd.Series(x)
-    return pd.Series.quantile(x, q)
+    if len(x) == 0:
+        return float('nan')
+    
+    # Remove NaN values and sort
+    sorted_values = sorted([val for val in x if not (val != val)])  # val != val checks for NaN
+    
+    if len(sorted_values) == 0:
+        return float('nan')
+    
+    # Handle edge cases
+    if q <= 0:
+        return sorted_values[0]
+    if q >= 1:
+        return sorted_values[-1]
+    
+    # Calculate the position
+    n = len(sorted_values)
+    position = q * (n - 1)
+    
+    # Get the lower and upper indices
+    lower_idx = int(position)
+    upper_idx = lower_idx + 1
+    
+    # If position is exactly an integer, return that value
+    if position == lower_idx:
+        return sorted_values[lower_idx]
+    
+    # If upper_idx is beyond the array, return the last value
+    if upper_idx >= n:
+        return sorted_values[-1]
+    
+    # Linear interpolation between the two surrounding values
+    weight = position - lower_idx
+    return sorted_values[lower_idx] * (1 - weight) + sorted_values[upper_idx] * weight
 
 
 @set_property("fctype", "aggregate")
