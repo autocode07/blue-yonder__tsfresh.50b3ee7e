@@ -264,13 +264,22 @@ def augmented_dickey_fuller(x):
     :return: the value of this feature
     :return type: float
     """
-
     try:
-        return adfuller(x)[0]
-    except LinAlgError:
-        return np.NaN
-    except ValueError:  # occurs if sample size is too small
-        return np.NaN
+        # Convert to numpy array to ensure compatibility
+        x = np.asarray(x)
+        
+        # Check if we have enough data points
+        if len(x) < 3:
+            return np.nan
+        
+        # Perform the Augmented Dickey-Fuller test
+        # adfuller returns a tuple where the first element is the test statistic
+        result = adfuller(x)
+        return result[0]
+        
+    except (ValueError, LinAlgError, Exception):
+        # Return NaN if the test fails for any reason
+        return np.nan
 
 
 @set_property("fctype", "aggregate")
